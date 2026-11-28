@@ -1,0 +1,27 @@
+@page
+@model PeopleModel
+@{
+    ViewData["Title"] = "People";
+}
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">Directory</p>
+        <h1>People at <span class="text-gradient">FSP</span></h1>
+        <p class="hero-sub">Open a profile to see someone's job title and their latest posts.</p>
+    </div>
+</section>
+
+<div class="people-grid">
+    @foreach (var person in Model.People)
+    {
+        <a class="person-card" asp-page="/Profile" asp-route-id="@person.Id">
+            <span class="avatar" style="--hue:@FSPBook.Utilities.UiHelpers.Hue(person.Id)" aria-hidden="true">@FSPBook.Utilities.UiHelpers.Initials(person.FullName)</span>
+            <span class="person-text">
+                <strong>@person.FullName</strong>
+                <span>@person.JobTitle</span>
+            </span>
+            <span class="person-link">View profile &rarr;</span>
+        </a>
+    }
+</div>

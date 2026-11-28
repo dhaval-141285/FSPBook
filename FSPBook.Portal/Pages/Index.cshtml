@@ -1,0 +1,103 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">Your company feed</p>
+        <h1>Latest <span class="text-gradient">posts</span></h1>
+        <p class="hero-sub">See what everyone at FSP is talking about, and keep up with the latest technology news.</p>
+    </div>
+    <a class="btn btn-brand btn-lg" asp-page="/Create">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+        Create post
+    </a>
+</section>
+
+<div class="row">
+    <div class="col-lg-8">
+        @if (Model.Posts.TotalCount == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">✍️</div>
+                <h2>No posts yet</h2>
+                <p>Be the first to share something. Use Create Post to add one.</p>
+                <a class="btn btn-brand" asp-page="/Create">Create post</a>
+            </div>
+        }
+        else if (Model.Posts.Items.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">🔍</div>
+                <h2>Nothing on this page</h2>
+                <p>There are no posts on this page.</p>
+                <a class="btn btn-brand" asp-page="/Index">Back to the latest posts</a>
+            </div>
+        }
+        else
+        {
+            <p class="results-count">Showing <strong>@Model.Posts.FirstItemNumber–@Model.Posts.LastItemNumber</strong> of <strong>@Model.Posts.TotalCount</strong></p>
+            <partial name="_PostList" model="Model.Posts.Items" />
+
+            <nav class="post-pager" aria-label="More posts">
+                @if (Model.Posts.HasPrevious)
+                {
+                    <a class="btn btn-ghost" asp-page="/Index" asp-route-pageNumber="@(Model.Posts.Page - 1)">&larr; Newer posts</a>
+                }
+                else
+                {
+                    <button class="btn btn-ghost" type="button" disabled>&larr; Newer posts</button>
+                }
+
+                <span class="pager-info">Page @Model.Posts.Page of @Model.Posts.TotalPages</span>
+
+                @if (Model.Posts.HasNext)
+                {
+                    <a class="btn btn-ghost" asp-page="/Index" asp-route-pageNumber="@(Model.Posts.Page + 1)">Older posts &rarr;</a>
+                }
+                else
+                {
+                    <button class="btn btn-ghost" type="button" disabled>Older posts &rarr;</button>
+                }
+            </nav>
+        }
+    </div>
+
+    <aside class="col-lg-4">
+        <div class="news-sidebar">
+            <div class="news-head">
+                <span class="live-dot" aria-hidden="true"></span>
+                <h2>Technology news</h2>
+            </div>
+            @if (!Model.News.Succeeded)
+            {
+                <p class="news-message">@Model.News.Error</p>
+            }
+            else if (Model.News.Headlines.Count == 0)
+            {
+                <p class="news-message">No technology headlines were returned.</p>
+            }
+            else
+            {
+                <ol class="news-list">
+                    @foreach (var headline in Model.News.Headlines)
+                    {
+                        <li class="news-item">
+                            <a href="@headline.Url" target="_blank" rel="noopener noreferrer">@headline.Title</a>
+                            <span class="news-source">
+                                <strong>@headline.Source</strong>
+                                @if (headline.PublishedAt != default)
+                                {
+                                    <text> · </text>
+                                    <time datetime="@headline.PublishedAt.ToString("o")">@headline.PublishedAt.ToLocalTime().ToString("d MMM yyyy, HH:mm")</time>
+                                }
+                            </span>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </aside>
+</div>

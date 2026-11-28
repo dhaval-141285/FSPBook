@@ -1,0 +1,58 @@
+@page
+@model FSPBook.Pages.CreateModel
+@{
+    ViewData["Title"] = "Create Post";
+}
+
+<div class="form-shell">
+    <div class="form-intro">
+        <p class="eyebrow">Share an update</p>
+        <h1>Create new <span class="text-gradient">post</span></h1>
+        <p class="hero-sub">Choose who you are posting as and write what's on your mind.</p>
+    </div>
+
+    @if (Model.Success)
+    {
+        <div id="successMessage" class="toast-success" role="status">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+            Posted!
+        </div>
+    }
+
+    <form method="post" class="form-card" novalidate>
+        <div class="form-group">
+            <label for="ProfileId">Post on behalf of</label>
+            <select asp-for="ProfileId" class="field">
+                <option selected value="-1">Select a person</option>
+                @foreach (var profile in Model.Profiles)
+                {
+                    <option value="@profile.Id">@profile.FullName</option>
+                }
+            </select>
+            <span class="field-error" asp-validation-for="ProfileId"></span>
+        </div>
+        <div class="form-group">
+            <label for="ContentInput">What's on your mind?</label>
+            <textarea class="field" asp-for="ContentInput" rows="5" placeholder="Share something with your colleagues…"></textarea>
+            <span class="field-error" asp-validation-for="ContentInput"></span>
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-page="/Index">Cancel</a>
+            <button class="btn btn-brand" type="submit">Post</button>
+        </div>
+    </form>
+</div>
+
+@section scripts{
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var successMessage = document.getElementById("successMessage");
+            if (successMessage) {
+                setTimeout(function () {
+                    successMessage.classList.add("is-hidden");
+                }, 5000);
+            }
+        });
+    </script>
+}

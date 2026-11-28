@@ -1,0 +1,19 @@
+@model IReadOnlyList<FSPBook.Models.PostListItem>
+
+@foreach (var post in Model)
+{
+    <article class="post-card">
+        <a class="avatar" style="--hue:@FSPBook.Utilities.UiHelpers.Hue(post.AuthorId)"
+           asp-page="/Profile" asp-route-id="@post.AuthorId" aria-hidden="true" tabindex="-1">
+            @FSPBook.Utilities.UiHelpers.Initials(post.AuthorName)
+        </a>
+        <div class="post-body">
+            <header class="post-meta">
+                <a class="post-author" asp-page="/Profile" asp-route-id="@post.AuthorId" title="View profile of @post.AuthorName">@post.AuthorName</a>
+                <time datetime="@post.DateTimePosted.ToString("o")">@post.DateTimePosted.ToLocalTime().ToString("d MMM yyyy, HH:mm")</time>
+                <a class="post-profile-link" asp-page="/Profile" asp-route-id="@post.AuthorId">View profile &rarr;</a>
+            </header>
+            <p class="post-content">@post.Content</p>
+        </div>
+    </article>
+}

@@ -1,0 +1,51 @@
+@page "{id:int}"
+@model ProfileModel
+@{
+    ViewData["Title"] = Model.Profile?.FullName ?? "Profile";
+}
+
+@if (Model.Profile == null)
+{
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">🕵️</div>
+        <h1>Profile not found</h1>
+        <p>That person is not in FSPBook.</p>
+        <a class="btn btn-brand" asp-page="/Index">Back to posts</a>
+    </div>
+}
+else
+{
+    <section class="profile-header">
+        <div class="profile-cover" style="--hue:@FSPBook.Utilities.UiHelpers.Hue(Model.Profile.Id)"></div>
+        <div class="profile-info">
+            <div class="avatar avatar-xl" style="--hue:@FSPBook.Utilities.UiHelpers.Hue(Model.Profile.Id)" aria-hidden="true">
+                @FSPBook.Utilities.UiHelpers.Initials(Model.Profile.FullName)
+            </div>
+            <div class="profile-text">
+                <h1>@Model.Profile.FullName</h1>
+                <p class="profile-role">@Model.Profile.JobTitle</p>
+            </div>
+            <div class="profile-stats">
+                <div><strong>@Model.Profile.Posts.Count</strong><span>@(Model.Profile.Posts.Count == 1 ? "Post" : "Posts")</span></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <h2 class="section-title">Latest posts</h2>
+            @if (Model.Profile.Posts.Count == 0)
+            {
+                <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">💬</div>
+                    <p>@Model.Profile.FullName has not posted yet.</p>
+                </div>
+            }
+            else
+            {
+                <partial name="_PostList" model="Model.Profile.Posts" />
+            }
+            <a class="back-link" asp-page="/Index">&larr; Back to all posts</a>
+        </div>
+    </div>
+}
